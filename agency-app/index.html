@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Agency manager</title>
+<meta name="claude:search" content="Agency management app: a small CRM and accounts tool. Track client projects, tasks, advance and due payments, delivery dates, office fixed costs, staff salary, promotion budget, monthly lead targets and follow-ups. A deep green dashboard with tabs, tables, forms and CSV export; entries are saved and shared.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1513);--ink:light-dark(#10201c,#e8f0ed);--mute:light-dark(#566762,#9db0aa);--line:light-dark(#dbe2df,#2a3835);--panel:light-dark(#f3f6f4,#16211e);--green:#00463c;--btn:light-dark(#00463c,#e6f5c8);--btnink:light-dark(#fff,#00332b);--lime:#e6f5c8;--coral:#ff6f59;--bad:light-dark(#b8301b,#ff8d7b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,38px)}h2{font-size:22px}h3{font-size:17px}p{margin:0}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--green);color:#fff}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px}
+.top strong{font:700 20px "Inter Tight",Inter,sans-serif}
+nav{display:flex;gap:4px;overflow-x:auto;padding-top:8px}
+nav a{flex:none;color:#fff;text-decoration:none;padding:11px 14px;min-height:44px;border-bottom:3px solid transparent}
+nav a[aria-current]{border-color:var(--lime);color:var(--lime);font-weight:600}
+main{padding-block:28px 64px}
+section{display:grid;gap:22px}section>*{min-width:0}
+.hero{background:var(--green);color:#fff;margin-top:-28px;padding-block:28px 32px;margin-inline:calc(50% - 50vw);padding-inline:max(16px,3vw,calc(50vw - 620px + 3vw))}
+.hero .fig span{color:#c4d9d2}.hero .bad{color:#ffb3a6}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bar h1,.bar h2{margin-right:auto}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:18px 24px}
+.fig span{display:block;color:var(--mute);font-size:14px}.fig b{font:700 26px/1.2 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums}.fig small{display:block;font-size:13px;opacity:.85}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:32px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button.pri{background:var(--btn);color:var(--btnink);border-color:transparent;font-weight:600}
+.hero button,.top button{background:transparent;color:#fff;border-color:#4f8278}
+button.link{border:0;background:none;padding:0;min-height:32px;text-align:start;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+button.sm{min-height:38px;padding:4px 12px;font-size:14px}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid light-dark(#a9b7b2,#4a5d58);border-radius:6px;background:var(--bg)}
+.bar input,.bar select{width:auto;flex:0 1 210px}
+td select{min-height:38px;padding:4px 8px;font-size:15px;width:auto;max-width:100%}
+.mon{display:flex;align-items:center;gap:6px}.mon b{min-width:92px;text-align:center}.mon button{padding:8px 14px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:start;font-weight:600;font-size:14px;color:var(--mute);background:var(--panel)}
+th,td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--mute);font-size:13px}
+.acts{white-space:nowrap;text-align:end}
+.bad{color:var(--bad);font-weight:600}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:14px;background:var(--panel);white-space:nowrap}
+.tag.go{background:light-dark(#d9ebe6,#17443b)}.tag.ok{background:light-dark(#e6f5c8,#3a4d1a)}.tag.no{background:light-dark(#ffe1db,#54241c)}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:light-dark(#00463c,#a9cf6a)}.meter.warn i{background:var(--coral)}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.list small{display:block;color:var(--mute);font-size:14px}
+.six{display:grid;gap:12px}.six div.m{display:grid;grid-template-columns:44px 1fr 92px;gap:4px 10px;align-items:center;font-size:14px}
+.six i{display:block;height:12px;border-radius:2px;min-width:2px}.six .in{background:light-dark(#00463c,#a9cf6a)}.six .out{background:var(--coral)}
+.empty{padding:28px 20px;background:var(--panel);border-radius:8px;display:grid;gap:12px;justify-items:start}
+.note{background:var(--lime);color:#10201c;padding:10px 0}.note .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.note button{background:#fff;color:#10201c}
+dialog{width:min(600px,calc(100vw - 24px));max-height:calc(100% - 24px);border:0;border-radius:10px;padding:0;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog form{padding:22px;display:grid;gap:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+label{display:grid;gap:5px;font-size:14px;font-weight:500;align-content:start}label small{font-weight:400;color:var(--mute)}label.wide{grid-column:1/-1}
+#err{color:var(--bad)}
+#toast{position:fixed;inset:auto 12px 16px;margin:auto;width:fit-content;max-width:calc(100vw - 24px);background:#10201c;color:#fff;border-radius:8px;padding:10px 16px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0005;z-index:5}#toast button{background:none;color:var(--lime);border:0}
+.ro .w{display:none!important}
+@media(max-width:700px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:14px}.stack td:empty{display:none}.bar h1{flex-basis:100%}}
+</style></head><body>
+<header><div class="wrap"><div class="top"><strong>Agency manager</strong><button id="csv" class="sm" data-act="csv" hidden>Export CSV</button></div>
+<nav id="nav" aria-label="Sections"><a href="#dashboard">Dashboard</a><a href="#projects">Projects</a><a href="#tasks">Tasks</a><a href="#payments">Payments</a><a href="#costs">Costs</a><a href="#leads">Leads</a></nav></div></header>
+<div class="note" id="note" hidden><div class="wrap"><span id="notetext"></span><button class="sm w" id="unsample" data-act="unsample">Remove samples</button></div></div>
+<main class="wrap">
+<p id="loading" role="status">Loading your data…</p>
+<section id="v-dashboard" hidden></section>
+<section id="v-projects" hidden><div id="plist" class="view">
+<div class="bar"><h1>Projects</h1><input id="q-projects" type="search" placeholder="Search project or client" aria-label="Search projects"><select id="f-projects" aria-label="Filter by status"></select><button class="pri w" data-act="new" data-c="projects">Add project</button></div><div id="l-projects"></div></div><div id="pdetail"></div></section>
+<section id="v-tasks" hidden><div class="bar"><h1>Tasks</h1><input id="q-tasks" type="search" placeholder="Search task, project, person" aria-label="Search tasks"><select id="f-tasks" aria-label="Filter by status"></select><button class="pri w" data-act="new" data-c="tasks">Add task</button></div><div id="l-tasks"></div></section>
+<section id="v-payments" hidden><div class="bar"><h1>Payments received</h1><input id="q-payments" type="search" placeholder="Search project or note" aria-label="Search payments"><select id="f-payments" aria-label="Filter by type"></select><button class="pri w" data-act="new" data-c="payments">Add payment</button></div><div id="l-payments"></div></section>
+<section id="v-costs" hidden></section>
+<section id="v-leads" hidden><div id="leadtop"></div><div class="bar"><h2>All leads</h2><input id="q-leads" type="search" placeholder="Search name, phone, service" aria-label="Search leads"><select id="f-leads" aria-label="Filter by status"></select></div><div id="l-leads"></div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate><h2 id="dt"></h2><div class="grid" id="fields"></div><p id="err" role="alert"></p><div class="bar"><button type="button" class="w" id="del" data-act="del" style="margin-right:auto">Delete</button><button type="button" data-act="close">Cancel</button><button class="pri" id="save">Save</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = v => Number(v) || 0;
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => iso(new Date());
+const parse = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d || 1) };
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d) };
+const addMonth = (m, n) => { const d = parse(m); d.setMonth(d.getMonth() + n); return iso(d).slice(0, 7) };
+const money = n => (n < 0 ? '−' : '') + '৳' + Math.abs(Math.round(num(n))).toLocaleString('en-IN');
+const fd = s => s ? parse(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+const fm = s => parse(s).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+const sum = (a, f) => a.reduce((t, x) => t + num(f(x)), 0);
+const by = (k, dir = 1) => (a, b) => String(a[k] || '9999').localeCompare(String(b[k] || '9999')) * dir;
+
+/* ---------- lists and form fields ---------- */
+const STATUS = ['Not started', 'Running', 'Review', 'Delivered', 'On hold'];
+const TASK = ['To do', 'Doing', 'Done'];
+const PAY = ['Advance', 'Installment', 'Monthly bill', 'Final'];
+const LEAD = ['New', 'Contacted', 'Follow-up', 'Won', 'Lost'];
+const CATS = ['Office fixed', 'Staff salary', 'Promotion', 'Other'];
+const FORMS = {
+  projects: { t: 'project', f: [
+    { k: 'name', l: 'Project name', req: 1 }, { k: 'client', l: 'Client' }, { k: 'phone', l: 'Client phone' },
+    { k: 'billing', l: 'Billing', t: 'select', o: ['One-time', 'Monthly'] },
+    { k: 'budget', l: 'Budget (৳)', t: 'money', req: 1, h: 'Monthly project: amount for one month' },
+    { k: 'months', l: 'Duration in months', t: 'int', if: ['billing', 'Monthly'], h: 'Leave empty if it is ongoing' },
+    { k: 'start', l: 'Start date', t: 'date', req: 1, d: today }, { k: 'delivery', l: 'Delivery / end date', t: 'date' },
+    { k: 'status', l: 'Work status', t: 'select', o: STATUS, d: () => 'Running' },
+    { k: 'nextDue', l: 'Next payment date', t: 'date' },
+    { k: '_adv', l: 'Advance received (৳)', t: 'money', isNew: 1, h: 'Saved as a payment' }, { k: '_advDate', l: 'Advance date', t: 'date', isNew: 1, d: today },
+    { k: 'note', l: 'Note', t: 'area' }] },
+  tasks: { t: 'task', f: [{ k: 'title', l: 'Task', req: 1, w: 1 }, { k: 'projectId', l: 'Project', t: 'project', req: 1 }, { k: 'who', l: 'Assigned to' }, { k: 'due', l: 'Deadline', t: 'date' }, { k: 'status', l: 'Status', t: 'select', o: TASK }, { k: 'note', l: 'Note', t: 'area' }] },
+  payments: { t: 'payment', f: [{ k: 'projectId', l: 'Project', t: 'project', req: 1 }, { k: 'amount', l: 'Amount (৳)', t: 'money', req: 1 }, { k: 'date', l: 'Received on', t: 'date', req: 1, d: today }, { k: 'type', l: 'Type', t: 'select', o: PAY }, { k: 'method', l: 'Method', t: 'select', o: ['Bank', 'bKash', 'Nagad', 'Rocket', 'Cash', 'Card', 'Other'] }, { k: 'note', l: 'Note', t: 'area' }] },
+  expenses: { t: 'cost', f: [{ k: 'cat', l: 'Category', t: 'select', o: CATS }, { k: 'name', l: 'Item or staff name', req: 1 }, { k: 'detail', l: 'Detail or role' }, { k: 'month', l: 'Month', t: 'month' }, { k: 'amount', l: 'Amount to pay (৳)', t: 'money', req: 1 }, { k: 'paid', l: 'Paid so far (৳)', t: 'money' }, { k: 'paidOn', l: 'Paid on', t: 'date' }] },
+  recurring: { t: 'monthly cost', f: [{ k: 'cat', l: 'Category', t: 'select', o: ['Office fixed', 'Staff salary'] }, { k: 'name', l: 'Item or staff name', req: 1 }, { k: 'detail', l: 'Detail or role' }, { k: 'amount', l: 'Amount per month (৳)', t: 'money', req: 1 }] },
+  leads: { t: 'lead', f: [{ k: 'name', l: 'Lead name', req: 1 }, { k: 'phone', l: 'Phone' }, { k: 'source', l: 'Source', t: 'select', o: ['Facebook', 'WhatsApp', 'Website', 'Referral', 'Google', 'LinkedIn', 'Other'] }, { k: 'service', l: 'Service wanted' }, { k: 'date', l: 'Lead date', t: 'date', req: 1, d: today }, { k: 'status', l: 'Status', t: 'select', o: LEAD }, { k: 'next', l: 'Next follow-up', t: 'date', d: () => addDays(1) }, { k: 'note', l: 'Note', t: 'area' }] },
+  follow: { t: 'follow-up', f: [{ k: 'text', l: 'What was said?', t: 'area', req: 1 }, { k: 'status', l: 'Status now', t: 'select', o: LEAD.slice(1) }, { k: 'next', l: 'Next follow-up', t: 'date' }] },
+  months: { t: 'monthly plan', f: [{ k: 'target', l: 'Lead target', t: 'int' }, { k: 'promo', l: 'Promotion budget (৳)', t: 'money' }] }
+};
+const COLS = ['projects', 'tasks', 'payments', 'expenses', 'recurring', 'leads', 'months'];
+const TABS = ['dashboard', 'projects', 'tasks', 'payments', 'costs', 'leads'];
+const D = Object.fromEntries(COLS.map(c => [c, []]));
+let db, tabs = TABS, tab = 'dashboard', month = today().slice(0, 7), open = null, dlg = null, saves = null, busy = false, ready = false;
+
+/* ---------- calculations ---------- */
+// How many monthly bills have fallen due from the start date until today.
+function billsSoFar(p) {
+  if (!p.start) return 0;
+  let end = today(); if (!num(p.months) && p.delivery && p.delivery < end) end = p.delivery;
+  if (p.start > end) return 0;
+  const a = parse(p.start), b = parse(end), last = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate();
+  const n = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth() + (b.getDate() >= Math.min(a.getDate(), last) ? 1 : 0);
+  return num(p.months) ? Math.min(n, num(p.months)) : n;
+}
+function calc(p) {
+  const pays = D.payments.filter(x => x.projectId === p.id), ts = D.tasks.filter(x => x.projectId === p.id), monthly = p.billing === 'Monthly';
+  const billed = monthly ? num(p.budget) * billsSoFar(p) : num(p.budget);
+  const total = monthly ? (num(p.months) ? num(p.budget) * num(p.months) : billed) : billed;
+  const got = sum(pays, x => x.amount), due = Math.max(0, billed - got), done = ts.filter(x => x.status === 'Done').length;
+  const days = p.start && p.delivery ? Math.round((parse(p.delivery) - parse(p.start)) / 864e5) : 0;
+  return { pays, ts, monthly, billed, total, got, due, done, adv: sum(pays.filter(x => x.type === 'Advance'), x => x.amount), extra: Math.max(0, got - billed),
+    dur: monthly ? (num(p.months) ? num(p.months) + ' months' : 'Ongoing') : days > 0 ? days + ' days' : '',
+    late: p.status !== 'Delivered' && !!p.delivery && p.delivery < today(), payLate: due > 0 && !!p.nextDue && p.nextDue < today() };
+}
+const pname = x => D.projects.find(p => p.id === x.projectId)?.name || x.projectName || 'Deleted project';
+const plan = m => D.months.find(x => x.id === m) || {};
+const inMonth = (list, k, m) => list.filter(x => String(x[k] || '').startsWith(m));
+const openLead = l => l.status !== 'Won' && l.status !== 'Lost';
+const flow = m => ({ in: sum(inMonth(D.payments, 'date', m), x => x.amount), out: sum(inMonth(D.expenses, 'month', m), x => x.paid) });
+
+/* ---------- small pieces ---------- */
+const tag = s => `<span class="tag ${({ Running: 'go', Doing: 'go', Review: 'go', Contacted: 'go', 'Follow-up': 'go', Delivered: 'ok', Done: 'ok', Won: 'ok', 'On hold': 'no', Lost: 'no' })[s] || ''}">${esc(s)}</span>`;
+const fig = (l, v, s = '', c = '') => `<div class="fig"><span>${l}</span><b class="${c}">${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+const meter = (a, b, warn) => `<div class="meter ${warn ? 'warn' : ''}"><i style="width:${b ? Math.min(100, a / b * 100) : 0}%"></i></div>`;
+const btn = (act, label, attrs = '', cls = 'sm') => `<button class="${cls}" data-act="${act}" ${attrs}>${label}</button>`;
+const edit = (c, x) => btn('edit', 'Edit', `data-c="${c}" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.name || x.title || '')}"`, 'sm w');
+const monthBar = () => `<div class="mon">${btn('mon', '‹', 'data-n="-1" aria-label="Previous month"', '')}<b>${fm(month)}</b>${btn('mon', '›', 'data-n="1" aria-label="Next month"', '')}</div>`;
+const sel = (c, x, o) => `<select class="st" data-c="${c}" data-id="${esc(x.id)}" aria-label="Status of ${esc(x.title || x.name)}">${o.map(s => `<option${s === x.status ? ' selected' : ''}>${s}</option>`).join('')}</select>`;
+function table(heads, rows) { // heads: "Name" or "Name|n"; rows: arrays of ready HTML
+  const h = heads.map(x => x.split('|'));
+  return `<table class="stack"><thead><tr>${h.map(x => `<th class="${x[1] || ''}">${x[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${h[i][1] || ''}" data-l="${h[i][0]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const empty = (text, b = '') => `<div class="empty"><p>${text}</p>${b}</div>`;
+const dated = (d, bad) => d ? `<span class="${bad ? 'bad' : ''}">${fd(d)}${bad ? ' (late)' : ''}</span>` : '';
+
+/* ---------- list rows ---------- */
+const taskTable = (list, withP = true) => table([...(withP ? ['Task', 'Project'] : ['Task']), 'Assigned to', 'Deadline', 'Status', '|acts'], list.map(t => [
+  `<b>${esc(t.title)}</b>${t.note ? `<small>${esc(t.note)}</small>` : ''}`, ...(withP ? [esc(pname(t))] : []), esc(t.who), dated(t.due, t.status !== 'Done' && t.due < today()), sel('tasks', t, TASK), edit('tasks', t)]));
+const payTable = (list, withP = true) => table(['Date', ...(withP ? ['Project'] : []), 'Type', 'Method', 'Amount|n', '|acts'], list.map(x => [
+  fd(x.date) + (x.note ? `<small>${esc(x.note)}</small>` : ''), ...(withP ? [esc(pname(x))] : []), esc(x.type), esc(x.method), money(x.amount), edit('payments', x)]));
+function filtered(c) {
+  const q = $('q-' + c).value.trim().toLowerCase(), f = $('f-' + c).value;
+  const text = { projects: x => [x.name, x.client, x.phone], tasks: x => [x.title, x.who, pname(x)], payments: x => [pname(x), x.note, x.method], leads: x => [x.name, x.phone, x.service, x.source, x.note] }[c];
+  const list = D[c].filter(x => (!f || (c === 'payments' ? x.type : x.status) === f) && (!q || text(x).join(' ').toLowerCase().includes(q)));
+  return list.sort({ projects: by('delivery'), tasks: (a, b) => (a.status === 'Done') - (b.status === 'Done') || by('due')(a, b), payments: by('date', -1), leads: (a, b) => openLead(b) - openLead(a) || by('next')(a, b) }[c]);
+}
+
+/* ---------- views ---------- */
+const VIEW = {
+  dashboard() {
+    const ps = D.projects.map(p => ({ ...p, c: calc(p) })), now = flow(month), pl = plan(month), t = today();
+    const leads = inMonth(D.leads, 'date', month), ex = inMonth(D.expenses, 'month', month), promo = sum(ex.filter(x => x.cat === 'Promotion'), x => x.paid);
+    const net = now.in - now.out, due = sum(ps, p => p.c.due);
+    const go = (id, a) => btn(a, 'Open', `data-id="${esc(id)}"`);
+    const alerts = [
+      ...ps.filter(p => p.c.late).map(p => [p.name, 'Delivery was ' + fd(p.delivery), go(p.id, 'open')]),
+      ...ps.filter(p => p.c.payLate).map(p => [p.name, `${money(p.c.due)} due since ${fd(p.nextDue)}`, go(p.id, 'open')]),
+      ...D.leads.filter(l => openLead(l) && l.next && l.next <= t).sort(by('next')).map(l => [l.name, (l.next < t ? 'Follow-up missed on ' + fd(l.next) : 'Follow up today') + (l.phone ? ', ' + l.phone : ''), btn('follow', 'Follow up', `data-id="${esc(l.id)}"`, 'sm w')]),
+      ...D.tasks.filter(x => x.status !== 'Done' && x.due && x.due <= t).sort(by('due')).map(x => [x.title, `${pname(x)}, ${x.due < t ? 'deadline was ' + fd(x.due) : 'due today'}${x.who ? ', ' + x.who : ''}`, btn('edit', 'Open', `data-c="tasks" data-id="${esc(x.id)}"`, 'sm w')])];
+    const six = [-5, -4, -3, -2, -1, 0].map(n => addMonth(month, n)).map(m => [m, flow(m)]), max = Math.max(1, ...six.flatMap(([, f]) => [f.in, f.out]));
+    const soon = ps.filter(p => p.status !== 'Delivered' && !p.c.late && p.delivery).sort(by('delivery')).slice(0, 5);
+    const none = !COLS.some(c => D[c].length);
+    $('v-dashboard').innerHTML = `<div class="hero"><div class="bar"><h1>${none ? 'Start with your first project' : net >= 0 ? `${money(net)} ahead in ${fm(month)}` : `${money(-net)} short in ${fm(month)}`}</h1>${monthBar()}</div>
+      ${none ? `<p style="margin-block:14px;max-width:60ch">Add a project with its budget, delivery date and advance. The dashboard then works out what is due, what is late and what each month earns.</p><div class="bar w">${btn('new', 'Add project', 'data-c="projects"', 'pri')}${btn('sample', 'Try with sample data', '', '')}</div>` :
+        `<div class="figs" style="margin-top:24px">${fig('Received', money(now.in))}${fig('Costs paid', money(now.out))}${fig('Clients owe now', money(due), 'all projects', due ? 'bad' : '')}${fig('Active projects', ps.filter(p => ['Running', 'Review'].includes(p.status)).length, `${ps.filter(p => p.status === 'Delivered').length} delivered of ${ps.length}`)}</div>`}</div>
+      ${none ? '' : `<div class="cols"><div><h2>Needs attention</h2>${alerts.length ? `<ul class="list">${alerts.map(a => `<li><span>${esc(a[0])}<small>${esc(a[1])}</small></span>${a[2]}</li>`).join('')}</ul>` : '<p style="margin-top:12px">Nothing is late or due today.</p>'}</div>
+      <div><h2 style="margin-bottom:14px">Received and paid, six months</h2><div class="six">${six.map(([m, f]) => `<div class="m"><span>${fm(m).split(' ')[0]}</span><i class="in" style="width:${f.in / max * 100}%"></i><span class="n">${money(f.in)} in</span><span></span><i class="out" style="width:${f.out / max * 100}%"></i><span class="n">${money(f.out)} out</span></div>`).join('')}</div></div>
+      <div><h2>Coming deliveries</h2>${soon.length ? `<ul class="list">${soon.map(p => `<li><span>${btn('open', esc(p.name), `data-id="${esc(p.id)}"`, 'link')}<small>${fd(p.delivery)}, ${p.c.done} of ${p.c.ts.length} tasks done</small></span>${tag(p.status)}</li>`).join('')}</ul>` : '<p style="margin-top:12px">No delivery dates ahead.</p>'}</div>
+      <div><div class="bar"><h2>Plan for ${fm(month)}</h2>${btn('plan', 'Set plan', '', 'sm w')}</div><div class="figs" style="margin-top:14px"><div>${fig('Leads', `${leads.length} of ${num(pl.target)}`, leads.filter(l => l.status === 'Won').length + ' won')}${meter(leads.length, num(pl.target))}</div><div>${fig('Promotion spent', money(promo), 'budget ' + money(pl.promo))}${meter(promo, num(pl.promo), promo > num(pl.promo))}</div></div></div></div>`}`;
+  },
+  projects() {
+    const p = open && D.projects.find(x => x.id === open);
+    $('plist').hidden = !!p; $('pdetail').hidden = !p;
+    if (p) {
+      const c = calc(p), at = `data-p="${esc(p.id)}"`;
+      $('pdetail').innerHTML = `<div style="display:grid;gap:22px"><div>${btn('back', '‹ All projects', '', 'link')}</div><div class="bar"><h1>${esc(p.name)}</h1>${sel('projects', p, STATUS)}${edit('projects', p)}</div>
+      <p>${[p.client, p.phone, p.billing, c.dur].filter(Boolean).map(esc).join(' · ')}<br>Start ${fd(p.start)}${p.delivery ? `, delivery ${dated(p.delivery, c.late)}` : ''}${p.nextDue ? `, next payment ${dated(p.nextDue, c.payLate)}` : ''}</p>${p.note ? `<p>${esc(p.note)}</p>` : ''}
+      <div class="figs">${fig('Total value', money(c.total), c.monthly ? money(p.budget) + ' a month' : '')}${fig('Advance', money(c.adv))}${fig('Total received', money(c.got), c.extra ? money(c.extra) + ' ahead of bills' : '')}${fig('Due now', money(c.due), c.monthly ? 'billed so far ' + money(c.billed) : '', c.due ? 'bad' : '')}<div>${fig('Tasks done', `${c.done} of ${c.ts.length}`)}${meter(c.done, c.ts.length)}</div></div>
+      <div class="bar"><h2>Tasks</h2>${btn('new', 'Add task', 'data-c="tasks" ' + at, 'w')}</div>${c.ts.length ? taskTable(c.ts.sort(by('due')), false) : empty('No tasks yet for this project.')}
+      <div class="bar"><h2>Payments</h2>${btn('new', 'Add payment', 'data-c="payments" ' + at, 'w')}</div>${c.pays.length ? payTable(c.pays.sort(by('date', -1)), false) : empty('No payment received yet.')}</div>`;
+      return;
+    }
+    const list = filtered('projects');
+    $('l-projects').innerHTML = list.length ? table(['Project', 'Status', 'Delivery', 'Tasks', 'Value|n', 'Received|n', 'Due now|n', '|acts'], list.map(p => { const c = calc(p); return [
+      btn('open', esc(p.name), `data-id="${esc(p.id)}"`, 'link') + `<small>${[p.client, p.billing, c.dur].filter(Boolean).map(esc).join(' · ')}</small>`, sel('projects', p, STATUS), dated(p.delivery, c.late), `${c.done} of ${c.ts.length}${meter(c.done, c.ts.length)}`,
+      money(c.total) + (c.monthly ? `<small>${money(p.budget)} / month</small>` : ''), money(c.got) + (c.adv ? `<small>${money(c.adv)} advance</small>` : ''), `<span class="${c.due ? 'bad' : ''}">${money(c.due)}</span>${c.due && p.nextDue ? `<small>${c.payLate ? 'overdue ' : ''}${fd(p.nextDue)}</small>` : ''}`, edit('projects', p)] })) : empty(D.projects.length ? 'No project matches this search.' : 'No projects yet.');
+  },
+  tasks() { const l = filtered('tasks'); $('l-tasks').innerHTML = l.length ? taskTable(l) : empty(D.tasks.length ? 'No task matches this search.' : 'No tasks yet.') },
+  payments() { const l = filtered('payments'); $('l-payments').innerHTML = l.length ? `<p style="margin-bottom:12px">${l.length} payments, ${money(sum(l, x => x.amount))} in total</p>` + payTable(l) : empty(D.payments.length ? 'No payment matches this search.' : 'No payments yet.') },
+  costs() {
+    const ex = inMonth(D.expenses, 'month', month), pl = plan(month), miss = missing();
+    const g = c => { const l = ex.filter(x => x.cat === c); return fig(c, money(sum(l, x => x.paid)), c === 'Promotion' ? 'budget ' + money(pl.promo) : 'of ' + money(sum(l, x => x.amount)), c === 'Promotion' && sum(l, x => x.paid) > num(pl.promo) ? 'bad' : '') };
+    const rows = CATS.flatMap(c => ex.filter(x => x.cat === c).sort(by('name')));
+    $('v-costs').innerHTML = `<div class="bar"><h1>Costs</h1>${monthBar()}${btn('plan', 'Promotion budget', '', 'w')}${btn('new', 'Add cost', 'data-c="expenses"', 'pri w')}</div>
+      <div class="figs">${CATS.map(g).join('')}${fig('Still to pay', money(sum(ex, x => Math.max(0, num(x.amount) - num(x.paid)))))}</div>
+      ${miss.length ? `<div class="empty w"><p>${miss.length} monthly ${miss.length > 1 ? 'costs are' : 'cost is'} not in ${fm(month)} yet, ${money(sum(miss, x => x.amount))} in all.</p>${btn('fill', `Add to ${fm(month)}`, '', 'pri')}</div>` : ''}
+      ${rows.length ? table(['Item', 'Category', 'To pay|n', 'Paid|n', 'Left|n', '|acts'], rows.map(x => { const left = num(x.amount) - num(x.paid); return [`<b>${esc(x.name)}</b>${x.detail ? `<small>${esc(x.detail)}</small>` : ''}`, esc(x.cat), money(x.amount), money(x.paid) + (x.paidOn && num(x.paid) ? `<small>${fd(x.paidOn)}</small>` : ''), left > 0 ? `<span class="bad">${money(left)}</span>` : money(0), (left > 0 ? btn('paid', 'Mark paid', `data-id="${esc(x.id)}"`, 'sm w') + ' ' : '') + edit('expenses', x)] })) : empty(`No costs recorded for ${fm(month)}.`)}
+      <div class="bar"><h2>Every month: fixed costs and staff</h2>${btn('new', 'Add monthly cost', 'data-c="recurring"', 'w')}</div>
+      ${D.recurring.length ? table(['Item or staff', 'Category', 'Per month|n', '|acts'], [...D.recurring].sort(by('cat')).map(x => [`<b>${esc(x.name)}</b>${x.detail ? `<small>${esc(x.detail)}</small>` : ''}`, esc(x.cat), money(x.amount), edit('recurring', x)])) + `<p>${money(sum(D.recurring, x => x.amount))} every month</p>` : empty('Add office rent, internet and each staff salary once. Then add them all to any month with one press.')}`;
+  },
+  leads() {
+    const m = inMonth(D.leads, 'date', month), pl = plan(month), t = today(), won = m.filter(l => l.status === 'Won').length, o = D.leads.filter(l => openLead(l) && l.next), l = filtered('leads');
+    $('leadtop').innerHTML = `<div style="display:grid;gap:22px"><div class="bar"><h1>Leads</h1>${monthBar()}${btn('plan', 'Set target', '', 'w adm')}${btn('new', 'Add lead', 'data-c="leads"', 'pri w')}</div><div class="figs"><div>${fig('Leads this month', `${m.length} of ${num(pl.target)}`, num(pl.target) ? Math.round(m.length / pl.target * 100) + '% of target' : 'no target set')}${meter(m.length, num(pl.target))}</div>${fig('Won', won, m.length ? Math.round(won / m.length * 100) + '% of leads' : '')}${fig('Follow up today', o.filter(x => x.next === t).length)}${fig('Missed follow-ups', o.filter(x => x.next < t).length, '', o.some(x => x.next < t) ? 'bad' : '')}</div></div>`;
+    $('l-leads').innerHTML = l.length ? table(['Lead', 'Service', 'Status', 'Next follow-up', 'Last note', '|acts'], l.map(x => { const last = (x.log || []).at(-1); return [`<b>${esc(x.name)}</b><small>${[x.phone, x.source, fd(x.date)].filter(Boolean).map(esc).join(' · ')}</small>`, esc(x.service), tag(x.status), openLead(x) ? dated(x.next, x.next && x.next < t) : '', last ? `${esc(last.text)}<small>${fd(last.date)}, ${x.log.length} follow-ups</small>` : esc(x.note), (openLead(x) ? btn('follow', 'Follow up', `data-id="${esc(x.id)}"`, 'sm w') + ' ' : x.status === 'Won' && !D.projects.some(p => p.leadId === x.id) ? btn('convert', 'Make project', `data-id="${esc(x.id)}"`, 'sm w adm') + ' ' : '') + edit('leads', x)] })) : empty(D.leads.length ? 'No lead matches this search.' : 'No leads yet.');
+  }
+};
+const missing = () => D.recurring.filter(r => !D.expenses.some(e => e.id === month + '_' + r.id));
+function render() {
+  if (!ready) return;
+  const a = document.activeElement; if (a?.matches?.('select.st')) return; // redrawn when it loses focus
+  const key = a?.dataset?.act && [a.dataset.act, a.dataset.id, a.dataset.c, a.dataset.n];
+  for (const t of TABS) $('v-' + t).hidden = t !== tab;
+  for (const n of $('nav').children) { const t = n.hash.slice(1); n.hidden = !tabs.includes(t); t === tab ? n.setAttribute('aria-current', 'page') : n.removeAttribute('aria-current') }
+  $('csv').hidden = !saves || tab === 'dashboard';
+  const s = COLS.some(c => D[c].some(x => x.id.includes('sample-')));
+  if (s) { $('note').hidden = false; $('notetext').textContent = 'Sample data is showing. Remove it before you start real work.'; $('unsample').hidden = tabs !== TABS } else if (!$('note').dataset.warn) $('note').hidden = true;
+  VIEW[tab]();
+  if (key && !a.isConnected) [...document.querySelectorAll(`[data-act="${key[0]}"]`)].find(b => b.dataset.id === key[1] && b.dataset.c === key[2] && b.dataset.n === key[3])?.focus();
+}
+function route() { const h = location.hash.slice(1); const t = tabs.includes(h) ? h : tabs[0]; if (t !== tab) open = null; tab = t; render() }
+
+/* ---------- saving ---------- */
+const why = e => e?.code === 'quota_exceeded' ? 'Storage is full. Delete old entries, then try again.' : e?.code === 'invalid_argument' ? 'Not saved: you may not have permission to change this.' : 'Not saved. Check your connection and try again.';
+let tt; function toast(text, undo) {
+  clearTimeout(tt); const t = $('toast'); t.textContent = text; t.hidden = false;
+  if (undo) { const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { t.hidden = true; run(undo) }; t.append(b) }
+  tt = setTimeout(() => t.hidden = true, undo ? 9000 : 4000);
+}
+async function run(f) { if (busy) return false; busy = true; try { await f(); return true } catch (e) { console.error(e); toast(why(e)); return false } finally { busy = false } }
+const ref = (c, id) => id ? db.collection(c).doc(id) : db.collection(c).doc();
+const body = x => { const { id, ...r } = x; return JSON.parse(JSON.stringify(r)) };
+const find = (c, id) => D[c].find(x => x.id === id);
+
+/* ---------- forms ---------- */
+function show(c, id, vals = {}, extra = {}) {
+  const F = FORMS[c]; dlg = { c, id, extra };
+  $('dt').textContent = c === 'months' ? 'Plan for ' + fm(id) : c === 'follow' ? 'Follow up: ' + (find('leads', id)?.name || '') : (id ? 'Edit ' : 'Add ') + F.t;
+  $('del').hidden = !id || c === 'months' || c === 'follow'; $('err').textContent = ''; $('save').disabled = false;
+  $('fields').innerHTML = F.f.filter(f => !(f.isNew && id)).map(f => {
+    const v = vals[f.k] ?? (id && c !== 'follow' ? '' : f.d ? f.d() : ''), at = `id="i-${f.k}" name="${f.k}"${f.req ? ' required' : ''}`;
+    let o = f.o && f.o.map(x => [x, x]);
+    if (f.t === 'month') o = Array.from({ length: 25 }, (_, i) => addMonth(v || month, i - 12)).map(m => [m, fm(m)]);
+    if (f.t === 'project') { const seen = new Map(D.projects.map(p => [p.id, p.name])); D.tasks.forEach(t => seen.has(t.projectId) || seen.set(t.projectId, pname(t))); o = [['', 'Choose project'], ...seen] }
+    if (o && v && !o.some(x => x[0] === v)) o.push([v, v]);
+    const chosen = v || (f.t === 'month' ? month : '');
+    const el = o ? `<select ${at}>${o.map(([a, b]) => `<option value="${esc(a)}"${a === chosen ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>` : f.t === 'area' ? `<textarea ${at} rows="3">${esc(v)}</textarea>` : `<input ${at} value="${esc(v)}" ${f.t === 'date' ? 'type="date"' : f.t ? `type="number" min="0" step="${f.t === 'int' ? 1 : 'any'}" inputmode="decimal"` : 'type="text" autocomplete="off"'}>`;
+    return `<label class="${f.t === 'area' || f.w ? 'wide' : ''}" ${f.if ? `data-if="${f.if}"` : ''}>${f.l}${f.req ? ' *' : ''}${el}${f.h ? `<small>${f.h}</small>` : ''}</label>`;
+  }).join('');
+  conds(); if (!$('dlg').open) $('dlg').showModal();
+}
+const conds = () => document.querySelectorAll('[data-if]').forEach(l => { const [k, v] = l.dataset.if.split(','); l.hidden = $('i-' + k).value !== v });
+const raw = () => Object.fromEntries([...$('form').elements].filter(e => e.name).map(e => [e.name, e.value]));
+$('form').addEventListener('submit', async e => {
+  e.preventDefault(); if (!dlg || busy) return;
+  const { c, id, extra } = dlg, v = raw(), bad = [];
+  for (const f of FORMS[c].f) { if (!(f.k in v)) continue; const el = $('i-' + f.k); v[f.k] = v[f.k].trim();
+    if (el.validity.badInput || el.validity.rangeUnderflow || el.validity.stepMismatch || (f.req && !v[f.k])) bad.push([f, el]);
+    if (['money', 'int'].includes(f.t)) v[f.k] = v[f.k] === '' ? '' : Number(v[f.k]) }
+  if (bad.length) { $('err').textContent = 'Please check: ' + bad.map(b => b[0].l).join(', '); bad[0][1].focus(); return }
+  if (v.start && v.delivery && v.delivery < v.start) { $('err').textContent = 'Delivery date is before the start date.'; return }
+  if ('projectId' in v) v.projectName = pname(v);
+  if (c === 'expenses' && num(v.paid) && !v.paidOn) v.paidOn = today();
+  $('save').disabled = true; $('err').textContent = ''; busy = true;
+  try {
+    if (c === 'follow') {
+      const l = find('leads', id); if (!openLead(v)) v.next = '';
+      await ref('leads', id).update({ status: v.status, next: v.next, log: [...(l.log || []), { date: today(), text: v.text }] });
+    } else if (c === 'months') await ref('months', id).set(v);
+    else if (id) await ref(c, id).update(v);
+    else {
+      const { _adv, _advDate, ...d } = v, r = ref(c, extra.newId || (extra.newId = ref(c).id)); await r.set({ ...d, ...(extra.leadId ? { leadId: extra.leadId } : {}) });
+      if (num(_adv)) await ref('payments', 'adv-' + r.id).set({ projectId: r.id, projectName: d.name, amount: num(_adv), date: _advDate || today(), type: 'Advance', method: 'Other', note: '' });
+    }
+    if (c === 'expenses') month = v.month;
+    $('dlg').close(); toast('Saved');
+  } catch (x) { console.error(x); $('err').textContent = why(x) } finally { busy = false; $('save').disabled = false; render() }
+});
+$('form').addEventListener('input', conds);
+$('dlg').addEventListener('close', () => { dlg = null });
+
+/* ---------- actions ---------- */
+const ACT = {
+  new: b => show(b.dataset.c, null, b.dataset.p ? { projectId: b.dataset.p } : {}),
+  edit: b => { const x = find(b.dataset.c, b.dataset.id); x && show(b.dataset.c, x.id, x) },
+  follow: b => { const l = find('leads', b.dataset.id); show('follow', l.id, { status: l.status === 'New' ? 'Contacted' : l.status, next: addDays(3) }) },
+  convert: b => { const l = find('leads', b.dataset.id); show('projects', null, { name: l.service ? `${l.name}, ${l.service}` : l.name, client: l.name, phone: l.phone }, { leadId: l.id }) },
+  plan: () => show('months', month, plan(month)),
+  close: () => $('dlg').close(),
+  open: b => { open = b.dataset.id; if (tab !== 'projects') { tab = 'projects'; history.replaceState(null, '', '#projects') } render(); scrollTo(0, 0) },
+  back: () => { open = null; render() },
+  mon: b => { month = addMonth(month, +b.dataset.n); render() },
+  paid: b => run(async () => { const x = find('expenses', b.dataset.id), old = { paid: x.paid ?? '', paidOn: x.paidOn ?? '' }; await ref('expenses', x.id).update({ paid: num(x.amount), paidOn: today() }); toast(x.name + ' marked paid', () => ref('expenses', x.id).update(old)) }),
+  fill: () => run(async () => { const l = missing(), m = month; for (const r of l) await ref('expenses', m + '_' + r.id).set({ month: m, cat: r.cat, name: r.name, detail: r.detail || '', amount: num(r.amount), paid: 0, paidOn: '' }); toast(`${l.length} costs added to ${fm(m)}`) }),
+  del: () => { const { c, id } = dlg, x = find(c, id); $('dlg').close(); if (!x) return; run(async () => {
+    const gone = [[c, x]]; if (c === 'projects') for (const k of ['tasks', 'payments']) D[k].filter(y => y.projectId === id).forEach(y => gone.push([k, y]));
+    const keep = gone.map(([k, y]) => [k, y.id, body(y)]); for (const [k, i] of keep.toReversed()) await ref(k, i).delete();
+    toast((x.name || x.title || 'Entry') + ' deleted' + (keep.length > 1 ? ` with ${keep.length - 1} tasks and payments` : ''), async () => { for (const [k, i, d] of keep) await ref(k, i).set(d) }) }) },
+  csv: async () => {
+    const r = csvRows(); if (!r.length) return toast('Nothing to export');
+    const q = v => { v = String(v ?? ''); if (/^[=+@\-\t]/.test(v) && isNaN(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"' }, h = Object.keys(r[0]);
+    try { await saves.save({ filename: `${tab}-${today()}.csv`, data: '\ufeff' + [h, ...r.map(x => h.map(k => x[k]))].map(l => l.map(q).join(',')).join('\r\n') }) } catch (e) { console.warn(e); toast('The file was not saved') }
+  },
+  sample: () => run(async () => { for (const [c, id, d] of samples()) await ref(c, id).set(d); toast('Sample data added') }),
+  unsample: () => run(async () => { for (const c of COLS) for (const x of D[c].filter(x => x.sample || x.id.includes('sample-') || String(x.projectId).startsWith('sample-'))) await ref(c, x.id).delete(); toast('Samples removed') })
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) ACT[b.dataset.act](b) });
+document.addEventListener('change', async e => { const s = e.target; if (!s.matches('select.st')) return; const { c, id } = s.dataset, v = s.value; s.blur(); await run(() => ref(c, id).update({ status: v })); render() });
+document.addEventListener('focusout', e => { if (e.target.matches?.('select.st')) setTimeout(render) });
+for (const [c, o, l] of [['projects', STATUS, 'All statuses'], ['tasks', TASK, 'All statuses'], ['payments', PAY, 'All types'], ['leads', LEAD, 'All statuses']]) {
+  $('f-' + c).innerHTML = `<option value="">${l}</option>` + o.map(x => `<option>${x}</option>`).join(''); $('f-' + c).onchange = render; $('q-' + c).oninput = render;
+}
+addEventListener('hashchange', route);
+
+function csvRows(all) {
+  const L = c => all ? D[c] : filtered(c);
+  return { dashboard: () => [], projects: () => L('projects').map(p => { const c = calc(p); return { Project: p.name, Client: p.client, Phone: p.phone, Billing: p.billing, Budget: p.budget, Duration: c.dur, Start: p.start, Delivery: p.delivery, Status: p.status, Tasks: c.ts.length, Done: c.done, 'Total value': c.total, Advance: c.adv, Received: c.got, 'Due now': c.due, 'Next payment': p.nextDue, Note: p.note } }),
+    tasks: () => L('tasks').map(t => ({ Task: t.title, Project: pname(t), 'Assigned to': t.who, Deadline: t.due, Status: t.status, Note: t.note })),
+    payments: () => L('payments').map(x => ({ Date: x.date, Project: pname(x), Type: x.type, Method: x.method, Amount: x.amount, Note: x.note })),
+    costs: () => D.expenses.filter(x => all || x.month === month).map(x => ({ Month: x.month, Category: x.cat, Item: x.name, Detail: x.detail, 'To pay': x.amount, Paid: num(x.paid), 'Paid on': x.paidOn })),
+    leads: () => L('leads').map(x => ({ Date: x.date, Lead: x.name, Phone: x.phone, Source: x.source, Service: x.service, Status: x.status, 'Next follow-up': x.next, Note: x.note, 'Follow-ups': (x.log || []).map(l => l.date + ': ' + l.text).join(' | ') })) }[tab]();
+}
+addEventListener('claude:export', e => { if (['projects', 'tasks', 'payments', 'leads'].includes(tab) && !open) e.detail.setRows('#l-' + tab, csvRows(true)) });
+
+function samples() {
+  const m = today().slice(0, 7), P = (id, d) => ['projects', 'sample-' + id, { phone: '', note: '', ...d }], names = { web: 'Shop website', seo: 'Monthly SEO' };
+  const T = (i, p, title, who, due, status) => ['tasks', 'sample-t' + i, { projectId: 'sample-' + p, projectName: names[p], title, who, due: addDays(due), status, note: '' }];
+  const Y = (i, p, amount, n, type, method) => ['payments', 'sample-y' + i, { projectId: 'sample-' + p, projectName: names[p], amount, date: addDays(n), type, method, note: '' }];
+  const R = (i, cat, name, detail, amount) => ['recurring', 'sample-r' + i, { cat, name, detail, amount }];
+  return [P('web', { name: names.web, client: 'Client A', billing: 'One-time', budget: 50000, months: '', start: addDays(-20), delivery: addDays(12), status: 'Running', nextDue: addDays(12) }),
+    P('seo', { name: names.seo, client: 'Client B', billing: 'Monthly', budget: 15000, months: 6, start: addDays(-40), delivery: addDays(140), status: 'Running', nextDue: addDays(-3) }),
+    T(1, 'web', 'Home page design', 'Designer', -8, 'Done'), T(2, 'web', 'Build product pages', 'Developer', 4, 'Doing'), T(3, 'web', 'Testing and handover', 'Developer', 11, 'To do'), T(4, 'seo', 'Keyword research', 'SEO executive', -30, 'Done'), T(5, 'seo', 'On-page fixes', 'SEO executive', -1, 'Doing'),
+    Y(1, 'web', 20000, -20, 'Advance', 'Bank'), Y(2, 'seo', 15000, -40, 'Advance', 'bKash'),
+    R(1, 'Office fixed', 'Office rent', '', 12000), R(2, 'Office fixed', 'Internet', '', 1500), R(3, 'Staff salary', 'Designer', 'Full time', 18000),
+    ['expenses', m + '_sample-r1', { month: m, cat: 'Office fixed', name: 'Office rent', detail: '', amount: 12000, paid: 12000, paidOn: today() }],
+    ['expenses', 'sample-e1', { month: m, cat: 'Promotion', name: 'Facebook ads', detail: '', amount: 4000, paid: 4000, paidOn: today() }],
+    ['leads', 'sample-l1', { name: 'Lead one', phone: '', source: 'Facebook', service: 'Website', date: today(), status: 'Follow-up', next: today(), note: 'Asked for a price', log: [] }],
+    ['leads', 'sample-l2', { name: 'Lead two', phone: '', source: 'Referral', service: 'SEO', date: today(), status: 'Won', next: '', note: '', log: [] }],
+    ...(find('months', m) ? [] : [['months', m, { target: 30, promo: 10000, sample: true }]])];
+}
+
+/* ---------- start ---------- */
+async function start(state = {}) {
+  if (state?.month) { month = state.month; open = state.open }
+  window.claude?.hot?.snapshot?.(() => ({ month, open, dlg: dlg && { ...dlg, v: raw() } }));
+  const cap = n => window.claude?.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+  const slow = setTimeout(() => { $('loading').textContent = 'Still trying to reach your saved data. Check your connection.' }, 10000);
+  const [d, user] = await Promise.all([cap('db'), cap('user')]); db = d;
+  cap('downloads').then(x => { saves = x; render() });
+  if (!db) { clearTimeout(slow); $('loading').textContent = 'Saved data is not available here. Open this page on claude.ai while signed in.'; return }
+  try { if (user) { if (await user.canEdit() === false) tabs = ['tasks', 'leads']; if (await user.can('data.write') === false) document.body.classList.add('ro') } } catch (e) { console.warn(e) }
+  if (tabs !== TABS) document.head.insertAdjacentHTML('beforeend', '<style>.adm{display:none}</style>');
+  const need = tabs === TABS ? COLS : ['tasks', 'leads', 'months'], wait = new Set(need);
+  for (const c of need) db.collection(c).onSnapshot(s => {
+    D[c] = s.docs.map(x => ({ ...x.data(), id: x.id }));
+    if (s.metadata?.fromCache && s.empty) return;
+    if (wait.delete(c) && !wait.size) { clearTimeout(slow); ready = true; $('loading').hidden = true; route(); if (state?.dlg) show(state.dlg.c, state.dlg.id, state.dlg.v, state.dlg.extra) } else render();
+  }, e => { console.error(e); clearTimeout(slow); $('note').hidden = false; $('note').dataset.warn = 1; $('unsample').hidden = true; $('notetext').textContent = 'The connection to saved data was lost. Reload the page to continue.'; $('loading').hidden = ready; if (!ready) $('loading').textContent = 'Saved data could not be loaded.' });
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script></body></html>
